@@ -2,7 +2,7 @@
   "Name": "Ajazz AKP05 / Mirabox N4 / VSDInside N4 Pro / Soomfon CN003",
   "Description": "Device support plugin for Ajazz AKP05 (+variants)",
   "Author": "keinervonuns",
-  "Version": "0.9.0",
+  "Version": "0.12.0",
   "PluginUUID": "com.github.keinervonuns.opendeck-akp05",
   "CodePathLin": "opendeck-akp05-linux",
   "CodePathMac": "opendeck-akp05-mac",
@@ -14,6 +14,32 @@
     { "Platform": "mac", "MinimumVersion": "11.3" },
     { "Platform": "windows", "MinimumVersion": "10" }
   ],
-  "Actions": [],
+  "Actions": [
+    {
+      "Name": "Knob LED Color",
+      "UUID": "com.github.ambiso.opendeck-akp05.ledcolor",
+      "Icon": "assets/icon",
+      "Tooltip": "Set the knob LED color on all connected decks",
+      "Controllers": ["Keypad"],
+      "PropertyInspectorPath": "assets/led.html",
+      "States": [{ "Image": "assets/icon" }]
+    },
+    {
+      "Name": "Knob LED Brightness",
+      "UUID": "com.github.ambiso.opendeck-akp05.ledbrightness",
+      "Icon": "assets/icon",
+      "Tooltip": "Turn to dim the knob LEDs on all connected decks. Press to turn them off or restore brightness.",
+      "Controllers": ["Encoder"],
+      "PropertyInspectorPath": "assets/led.html",
+      "Encoder": {
+        "layout": "assets/led-brightness.json",
+        "TriggerDescription": {
+          "Rotate": "Adjust knob LED brightness",
+          "Push": "Toggle knob LEDs"
+        }
+      },
+      "States": [{ "Image": "assets/icon" }]
+    }
+  ],
   "DeviceNamespace": "n4"
 }

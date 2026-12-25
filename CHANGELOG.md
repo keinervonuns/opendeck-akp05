@@ -2,6 +2,67 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.12.0] - 2026-11-21
+
+- Render a continuous touch bar on the Mirabox N4E from firmware `02.014` and on the Streonor S10 Pro from `02.017` (#29). Set `bgpic = true` to test other devices.
+- Preserve the aspect ratio of rotary dial images and log the firmware version used for strip selection.
+- Sleep and wake the hardware when OpenDeck changes display power. Reconnect USB devices after system resume (#21, #23).
+- Ship a static Linux executable, a Windows x86-64 executable, and a universal macOS executable built with Nix.
+
+## [0.11.1] - 2026-10-20
+
+Restore configured static knob LED colors from config.toml and leds.toml (#28).
+
+## [0.11.0] - 2026-09-17
+
+Add VSDInside N4 support
+
+Fix encoder image stretch
+
+Add vibration config support
+
+## [0.10.3] - 2026-07-05
+
+Add Streonor S10 Pro device support
+
+## [0.10.2] - 2026-05-01
+
+Fix macos compile
+
+## [0.10.1] - 2026-05-01
+
+Add support for AKP05CN Pro
+
+## [0.10.0] - 2026-03-07
+
+LED config support (Pro versions only)
+
+## [0.9.3] - 2026-03-07
+
+Add support for AKP 05 (non-E variant)
+
+## [0.9.2] - 2026-02-17
+
+Add support for Redragon SS552
+
+## [0.9.1] - 2026-01-24
+
+Add support for all mirabox devices and VSDInside N4 Pro
+
+## [0.9.0] - 2026-01-21
+
+Encoder presses are now released
+
+Send periodic keep-alives (might fix issues with VSD Inside devices)
+
+Use env_logger so now you can run `RUST_LOG=opendeck_akp05=trace opendeck` and get trace output info at `$HOME/.local/share/opendeck/logs/plugins/com.github.ambiso.opendeck-akp05.sdPlugin.log`.
+
+## [0.8.6] - 2026-01-21
+
+Add Mars Gaming MSD Pro support
+
+Add Soomfon CN003 support
+
 ## [0.8.5] - 2025-12-25
 
 Add VSDInside N4 Pro support
@@ -25,6 +86,8 @@ Less log spam & ignore touchscreen swipes (fixes hang)
 ## [0.8.0] - 2025-12-09
 
 Initial release for AKP-05
+
+---
 
 ## [0.7.3] - 2025-10-25
 
