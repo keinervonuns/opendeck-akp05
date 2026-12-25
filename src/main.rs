@@ -22,6 +22,7 @@ use tokio::signal::unix::{SignalKind, signal};
 mod actions;
 mod config;
 mod device;
+mod image_queue;
 mod inputs;
 mod led_config;
 mod led_control;
@@ -68,13 +69,9 @@ impl openaction::global_events::GlobalEventHandler for GlobalEventHandler {
         log::debug!("Asked to set image");
         log::trace!("Set image event: {:#?}", event);
 
-        let id = event.device.clone();
-
         let device = DEVICES.read().await.get(&event.device).cloned();
         if let Some(device) = device {
-            if let Err(err) = device.set_image(event).await {
-                device.handle_error(&id, err);
-            }
+            device.images.push(event);
         } else {
             log::error!("Received event for unknown device: {}", event.device);
         }

@@ -18,6 +18,7 @@ use openaction::{device_plugin, global_events::SetImageEvent};
 use tokio::time::{interval, timeout};
 use tokio_util::sync::CancellationToken;
 
+use crate::image_queue::IMAGE_INTERVAL;
 use crate::{
     DEVICES, config, inputs, led_control,
     managed_device::ManagedDevice,
@@ -97,6 +98,7 @@ pub async fn device_task(candidate: CandidateDevice, token: CancellationToken) {
             tokio::select! {
                 _ = device_events_task(&candidate, &device) => {},
                 _ = keepalive_task(&candidate, &device) => {},
+                _ = image_task(&candidate, &device) => {},
             }
         } => {},
     };
@@ -236,6 +238,19 @@ async fn keepalive_task(
     }
 
     Ok(())
+}
+
+/// Writes queued images one at a time, at a pace the firmware can keep up with
+async fn image_task(candidate: &CandidateDevice, device: &ManagedDevice) {
+    loop {
+        let event = device.images.next().await;
+        if let Err(e) = device.set_image(event).await
+            && !device.handle_error(&candidate.id, e)
+        {
+            break;
+        }
+        tokio::time::sleep(IMAGE_INTERVAL).await;
+    }
 }
 
 fn map_position(mut position: u8, is_encoder: bool) -> Result<u8, MirajazzError> {

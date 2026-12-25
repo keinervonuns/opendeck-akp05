@@ -7,6 +7,7 @@ use tokio_util::sync::CancellationToken;
 
 use crate::{
     device::{StripCanvas, handle_set_image},
+    image_queue::ImageQueue,
     mappings::{VSD_N4_PRO_PID, VSDINSIDE_VID},
 };
 
@@ -22,6 +23,7 @@ pub struct ManagedDevice<D = Device> {
     power: Mutex<PowerState>,
     cancel: CancellationToken,
     strip: Option<StripCanvas>,
+    pub images: ImageQueue,
 }
 
 impl<D> ManagedDevice<D> {
@@ -31,6 +33,7 @@ impl<D> ManagedDevice<D> {
             power: Mutex::new(PowerState::Awake),
             cancel,
             strip,
+            images: ImageQueue::default(),
         }
     }
 
