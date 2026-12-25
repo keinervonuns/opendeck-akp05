@@ -5,7 +5,8 @@ use std::{
 
 use data_url::DataUrl;
 use image::{
-    DynamicImage, GenericImageView, RgbImage, imageops::FilterType, load_from_memory_with_format,
+    DynamicImage, GenericImageView, RgbImage, codecs::jpeg::JpegEncoder, imageops::FilterType,
+    load_from_memory_with_format,
 };
 use mirajazz::{
     device::Device,
@@ -327,7 +328,8 @@ pub async fn handle_set_image(
                 image
             };
 
-            device.set_button_image(position, format, image).await?;
+            let jpeg = limit_jpeg_size(convert_image_with_format(format, image).await?)?;
+            device.write_image(position, &jpeg).await?;
             device.flush().await?;
         }
         (Some(position), None) => {
@@ -345,6 +347,34 @@ pub async fn handle_set_image(
     }
 
     Ok(())
+}
+
+/// Largest JPEG the firmware can show on a key or dial tile. The CN003 only draws about
+/// the first 10 KB. Images are sent upside down, so the top of a larger one goes missing
+/// and the previous image shows there instead.
+const MAX_TILE_JPEG_BYTES: usize = 10_000;
+
+/// Re-encodes a JPEG at the highest quality that fits, or returns it unchanged if it already does.
+fn limit_jpeg_size(jpeg: Vec<u8>) -> Result<Vec<u8>, MirajazzError> {
+    if jpeg.len() <= MAX_TILE_JPEG_BYTES {
+        return Ok(jpeg);
+    }
+
+    let image = load_from_memory_with_format(&jpeg, image::ImageFormat::Jpeg)?;
+    let mut smaller = Vec::new();
+    for quality in (5..=85).rev().step_by(5) {
+        smaller.clear();
+        JpegEncoder::new_with_quality(&mut smaller, quality).encode_image(&image)?;
+        if smaller.len() <= MAX_TILE_JPEG_BYTES {
+            log::debug!(
+                "Reduced image from {} to {} bytes at quality {quality}",
+                jpeg.len(),
+                smaller.len()
+            );
+            break;
+        }
+    }
+    Ok(smaller)
 }
 
 /// One continuous strip canvas per connection, with a quarter for each dial.
@@ -540,6 +570,32 @@ fn fit_into(image: DynamicImage, size: (usize, usize), filter: FilterType) -> Dy
 mod tests {
     use super::*;
     use image::Rgb;
+
+    #[test]
+    fn oversized_tiles_are_reduced_to_fit() {
+        // Cheap pseudo-random noise is close to the worst case for JPEG
+        let mut seed = 1u32;
+        let mut noise = |amplitude: u32| {
+            seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            (seed >> 16) as u8 % amplitude as u8
+        };
+        for (amplitude, oversized) in [(1, false), (60, true), (255, true)] {
+            let image = RgbImage::from_fn(176, 112, |_, _| {
+                Rgb([noise(amplitude), noise(amplitude), noise(amplitude)])
+            });
+            let mut jpeg = Vec::new();
+            JpegEncoder::new_with_quality(&mut jpeg, 90)
+                .encode_image(&image)
+                .unwrap();
+            assert_eq!(jpeg.len() > MAX_TILE_JPEG_BYTES, oversized);
+
+            let limited = limit_jpeg_size(jpeg.clone()).unwrap();
+            assert!(limited.len() <= MAX_TILE_JPEG_BYTES);
+            assert_eq!(limited == jpeg, !oversized);
+            let decoded = load_from_memory_with_format(&limited, image::ImageFormat::Jpeg).unwrap();
+            assert_eq!(decoded.dimensions(), (176, 112));
+        }
+    }
 
     #[test]
     fn full_strip_preserves_the_whole_dial_image() {

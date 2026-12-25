@@ -10,10 +10,12 @@ This is a fork of [ambiso's opendeck-akp05](https://github.com/ambiso/opendeck-a
 
 With the original plugin, the CN003 can freeze when images change quickly, for example when turning a dial that redraws its touch strip tile on every step. The device stops responding until it is unplugged.
 
-This fork prevents that by controlling how images are sent to the device:
+This fork prevents that by controlling how images are sent:
 
 - Images are written one at a time with a 50 ms pause between them.
 - If a tile changes again before its image is sent, only the newest image is sent.
+
+The CN003 also only draws about the first 10 KB of an image. Detailed images such as video thumbnails can be larger, which cuts off the top and leaves the previous image showing there. This fork compresses larger images until they fit.
 
 Everything else comes from the original plugin, including device support, dial and touch handling, and the LED controls.
 
