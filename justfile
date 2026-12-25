@@ -1,4 +1,4 @@
-id := "com.github.ambiso.opendeck-akp05.sdPlugin"
+id := "com.github.keinervonuns.opendeck-akp05.sdPlugin"
 
 release: bump tag
 

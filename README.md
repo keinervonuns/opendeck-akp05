@@ -4,7 +4,20 @@
 
 An unofficial plugin for Mirabox N4-family devices
 
-> This is a fork of [ambiso's opendeck-akp05](https://github.com/ambiso/opendeck-akp05), tested with the Soomfon CN003.
+## Why this fork exists
+
+This is a fork of [ambiso's opendeck-akp05](https://github.com/ambiso/opendeck-akp05), used and tested with the **Soomfon CN003**.
+
+With the original plugin, the CN003 can freeze when images change quickly, for example when turning a dial that redraws its touch strip tile on every step. The device stops responding until it is unplugged.
+
+This fork prevents that by controlling how images are sent to the device:
+
+- Images are written one at a time with a 50 ms pause between them.
+- If a tile changes again before its image is sent, only the newest image is sent.
+
+Everything else comes from the original plugin, including device support, dial and touch handling, and the LED controls.
+
+The fork was made for [PlayMix](https://github.com/keinervonuns/PlayMix), a volume mixer plugin that uses the dials and touch strip. Earlier versions (v0.9.0) also added CN003 support and made dial presses toggle. The original plugin now supports the CN003, and PlayMix handles the toggling itself, so neither change is needed here any more.
 
 ## Community
 
@@ -38,8 +51,19 @@ Requires OpenDeck 2.5.0 or newer
 
 ## Installation
 
-1. Download an archive from [releases](https://github.com/ambiso/opendeck-akp05/releases)
-2. In OpenDeck: Plugins -> Install from file
+The [original plugin's releases](https://github.com/ambiso/opendeck-akp05/releases) don't include this fork's changes, so build it from source. On Linux with Rust 1.88 or newer:
+
+1. Remove the original plugin from OpenDeck if it's installed, so that both don't try to control the device
+2. Build and install the plugin:
+
+   ```sh
+   cargo build --release --locked
+   dir="${XDG_CONFIG_HOME:-$HOME/.config}/opendeck/plugins/com.github.keinervonuns.opendeck-akp05.sdPlugin"
+   mkdir -p "$dir"
+   install -m755 target/release/opendeck-akp05 "$dir/opendeck-akp05-linux"
+   cp -r manifest.json assets "$dir/"
+   ```
+
 3. Download [udev rules](./40-opendeck-akp05.rules) and install them by copying into `/etc/udev/rules.d/` and running `sudo udevadm control --reload-rules`
 4. Unplug and plug again the device, restart OpenDeck
 
